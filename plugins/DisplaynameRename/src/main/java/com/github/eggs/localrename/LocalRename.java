@@ -3,10 +3,12 @@ package com.github.eggs.localrename;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.core.widget.NestedScrollView;
 
 import com.aliucord.Utils;
@@ -19,6 +21,8 @@ import com.discord.models.message.Message;
 import com.discord.models.user.CoreUser;
 import com.discord.utilities.color.ColorCompat;
 import com.discord.widgets.chat.list.actions.WidgetChatListActions;
+import com.discord.widgets.chat.list.WidgetChatList;
+import com.discord.widgets.chat.list.adapter.WidgetChatListAdapter;
 import com.discord.widgets.chat.list.entries.MessageEntry;
 import com.google.gson.reflect.TypeToken;
 
@@ -129,6 +133,13 @@ public class LocalRename extends Plugin {
                 rd.displayName = input;
             }
             save();
+            WidgetChatList chatList = Utils.widgetChatList;
+            if (chatList != null) {
+                Object adapterObj = WidgetChatList.access$getAdapter$p(chatList);
+                if (adapterObj instanceof WidgetChatListAdapter) {
+                    ((WidgetChatListAdapter) adapterObj).notifyDataSetChanged();
+                }
+            }
             dialog.dismiss();
         });
         dialog.show(Utils.appActivity.getSupportFragmentManager(), "local-rename");
@@ -137,6 +148,7 @@ public class LocalRename extends Plugin {
     public void save() {
         settings.setObject("renames", renames);
     }
+
 
     @Override
     public void stop(Context context) {
