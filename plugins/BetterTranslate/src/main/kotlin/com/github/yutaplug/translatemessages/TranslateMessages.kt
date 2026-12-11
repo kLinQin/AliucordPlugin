@@ -302,6 +302,12 @@ class TranslateMessages : Plugin() {
             ),
             Utils.createCommandOption(ApplicationCommandType.STRING, "message", "Message to translate", required = true),
         )
+        commands.registerCommand("translate-toggle", "Toggle outgoing message translation", emptyList()) {
+            translateOutgoing = !translateOutgoing
+            val status = if (translateOutgoing) "ON" else "OFF"
+            Utils.showToast("Outgoing message translation: $status")
+            CommandsAPI.CommandResult("", null, false)
+        }
         commands.registerCommand("translate", "Translate a message and send it", options) { ctx ->
             val target = ctx.getRequiredString("language")
             val content = ctx.getRequiredString("message")
