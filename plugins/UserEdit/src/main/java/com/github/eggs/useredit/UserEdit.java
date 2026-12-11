@@ -16,10 +16,6 @@ import com.aliucord.fragments.InputDialog;
 import com.aliucord.patcher.PreHook;
 import com.aliucord.patcher.Hook;
 import com.discord.models.message.Message;
-import com.discord.widgets.chat.list.adapter.WidgetChatListAdapterItemMessage;
-import com.aliucord.Http;
-import com.aliucord.utils.ReflectUtils;
-import android.widget.ImageView;
 import com.discord.models.user.CoreUser;
 import com.discord.utilities.color.ColorCompat;
 import com.discord.widgets.chat.list.actions.WidgetChatListActions;
@@ -74,32 +70,6 @@ public class UserEdit extends Plugin {
                 }
             }
             if (changed) cf.setResult(names);
-        }));
-
-        patcher.patch(WidgetChatListAdapterItemMessage.class.getDeclaredMethod("configureItemTag", Message.class, boolean.class), new Hook(cf -> {
-            try {
-                Message m = (Message) cf.args[0];
-                if (m.getAuthor() == null) return;
-                CoreUser au = new CoreUser(m.getAuthor());
-                UserData data = users.get(au.getId());
-                if (data != null && data.avatarUrl != null && !data.avatarUrl.trim().isEmpty()) {
-                    View av = (View) ReflectUtils.getField(cf.thisObject, "itemAvatar");
-                    if (av instanceof ImageView) {
-                        ImageView avatar = (ImageView) av;
-                        String url = data.avatarUrl.trim();
-                        Thread t = new Thread(() -> {
-                            try {
-                                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
-                                new Http.Request(url).execute().pipe(baos);
-                                byte[] bytes = baos.toByteArray();
-                                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-                                if (bmp != null) Utils.mainThread.post(() -> avatar.setImageBitmap(bmp));
-                            } catch (Throwable ignored) { }
-                        });
-                        t.start();
-                    }
-                }
-            } catch (Throwable ignored) { }
         }));
 
         patcher.patch(WidgetChatListActions.class.getDeclaredMethod("configureUI", WidgetChatListActions.Model.class), new Hook(cf -> {

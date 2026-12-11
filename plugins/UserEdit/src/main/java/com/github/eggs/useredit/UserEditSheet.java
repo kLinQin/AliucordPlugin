@@ -59,14 +59,11 @@ public class UserEditSheet extends BottomSheet {
 
         list.addView(field(ctx, "Display Name (empty = reset)", current.displayName));
         final EditText nameInput = lastField;
-        list.addView(field(ctx, "Avatar URL", current.avatarUrl));
-        final EditText avatarInput = lastField;
 
         Button save = new Button(ctx);
         save.setText("Save");
         save.setOnClickListener(v -> {
             current.displayName = emptyToNull(nameInput.getText().toString());
-            current.avatarUrl = emptyToNull(avatarInput.getText().toString());
             if (current.isEmpty()) {
                 plugin.users.remove(userId);
             }

@@ -6,7 +6,6 @@ import java.util.Map;
 public class UserData {
     public long userId;
     public String displayName;
-    public String avatarUrl;
 
     public UserData() {
     }
@@ -16,7 +15,7 @@ public class UserData {
     }
 
     public boolean isEmpty() {
-        return isBlank(displayName) && isBlank(avatarUrl);
+        return isBlank(displayName);
     }
 
     private static boolean isBlank(String s) {
@@ -26,7 +25,6 @@ public class UserData {
     public Map<String, Object> toMap() {
         Map<String, Object> m = new HashMap<>();
         m.put("displayName", displayName);
-        m.put("avatarUrl", avatarUrl);
         return m;
     }
 
@@ -34,7 +32,6 @@ public class UserData {
         UserData d = new UserData(id);
         if (m == null) return d;
         d.displayName = str(m.get("displayName"));
-        d.avatarUrl = str(m.get("avatarUrl"));
         return d;
     }
 
