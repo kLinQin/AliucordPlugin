@@ -122,6 +122,13 @@ class TranslateMessagesSettings(private val plugin: TranslateMessages) : Setting
                 }
             }
 
+            TranslateMessages.SERVICE_GOOGLE_PA -> {
+                note(container, "Uses Google Translate's internal endpoint. The API key is optional; a built-in fallback key is used when empty.")
+                input(container, "Google PA API key (optional)", plugin.googlePaKey, InputType.TYPE_TEXT_VARIATION_PASSWORD) {
+                    plugin.googlePaKey = it
+                }
+            }
+
             else -> note(container, "Free and needs no API key.")
         }
     }
@@ -233,8 +240,10 @@ class TranslateMessagesSettings(private val plugin: TranslateMessages) : Setting
     companion object {
         private val services = listOf(
             TranslateMessages.SERVICE_GOOGLE to "Google Translate (default)",
+            TranslateMessages.SERVICE_GOOGLE_ENHANCED to "Google Translate (Enhanced)",
             TranslateMessages.SERVICE_DEEPL to "DeepL",
             TranslateMessages.SERVICE_LIBRE to "LibreTranslate",
+            TranslateMessages.SERVICE_GOOGLE_PA to "Google Translate (PA)",
         )
     }
 }

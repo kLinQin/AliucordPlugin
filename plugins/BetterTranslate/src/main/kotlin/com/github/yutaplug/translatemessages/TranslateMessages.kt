@@ -130,10 +130,19 @@ class TranslateMessages : Plugin() {
             failed.clear()
         }
 
+    var googlePaKey: String
+        get() = settings.getString(KEY_GOOGLE_PA_KEY, "").trim()
+        set(value) {
+            settings.setString(KEY_GOOGLE_PA_KEY, value.trim())
+            failed.clear()
+        }
+
     private val service: Translator.Service
         get() = when (serviceId) {
             SERVICE_DEEPL -> Translator.Service.DeepL(deeplKey)
             SERVICE_LIBRE -> Translator.Service.Libre(apiUrl, apiKey)
+            SERVICE_GOOGLE_ENHANCED -> Translator.Service.GoogleEnhanced
+            SERVICE_GOOGLE_PA -> Translator.Service.GooglePa(googlePaKey)
             else -> Translator.Service.Google
         }
 
@@ -468,9 +477,12 @@ class TranslateMessages : Plugin() {
         private const val KEY_OUTGOING_LANGUAGE = "outgoingLanguage"
 
         const val SERVICE_GOOGLE = "google"
+        const val SERVICE_GOOGLE_ENHANCED = "google_enhanced"
         const val SERVICE_DEEPL = "deepl"
         const val SERVICE_LIBRE = "libre"
+        const val SERVICE_GOOGLE_PA = "google_pa"
         private const val KEY_API_URL = "apiUrl"
         private const val KEY_API_KEY = "apiKey"
+        private const val KEY_GOOGLE_PA_KEY = "googlePaKey"
     }
 }
