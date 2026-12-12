@@ -311,12 +311,6 @@ class TranslateMessages : Plugin() {
             ),
             Utils.createCommandOption(ApplicationCommandType.STRING, "message", "Message to translate", required = true),
         )
-        commands.registerCommand("translate-toggle", "Toggle outgoing message translation", emptyList()) {
-            translateOutgoing = !translateOutgoing
-            val status = if (translateOutgoing) "ON" else "OFF"
-            Utils.showToast("Outgoing message translation: $status")
-            CommandsAPI.CommandResult("", null, false)
-        }
         commands.registerCommand("translate", "Translate a message and send it", options) { ctx ->
             val target = ctx.getRequiredString("language")
             val content = ctx.getRequiredString("message")
@@ -487,10 +481,14 @@ class TranslateMessages : Plugin() {
         getBinding.isAccessible = true
         val binding = getBinding.invoke(fragment) ?: return
         val emoji = ReflectUtils.getField(binding, "i") as? View ?: return
-        var row = emoji.parent as? ViewGroup
-        while (row != null && row !is LinearLayout) row = row.parent as? ViewGroup
-        val container = row as? LinearLayout ?: return
-        if (container.findViewById<View>(translateButtonId) != null) return
+        var current = emoji
+        var parent = current.parent
+        while (parent != null && parent !is LinearLayout) {
+            current = parent as? View ?: return
+            parent = current.parent
+        }
+        val row = parent as? LinearLayout ?: return
+        if (row.findViewById<View>(translateButtonId) != null) return
         val button = AppCompatImageButton(emoji.context).apply {
             id = translateButtonId
             setImageDrawable(ContextCompat.getDrawable(context, Utils.getResId("ic_locale_24dp", "drawable")))
@@ -504,9 +502,8 @@ class TranslateMessages : Plugin() {
                 alpha = if (translateOutgoing) 1f else 0.35f
             }
         }
-        container.addView(button, container.indexOfChild(emoji) + 1)
+        row.addView(button, row.indexOfChild(current))
     }
-
     companion object {
         private const val KEY_LANGUAGE = "targetLanguage"
         private const val KEY_AUTO = "autoTranslate"
