@@ -5,7 +5,11 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.os.Bundle
+import androidx.appcompat.widget.AppCompatImageButton
+import com.lytefast.flexinput.fragment.FlexInputFragment
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
@@ -58,6 +62,7 @@ class TranslateMessages : Plugin() {
     private var adapterRef: WeakReference<WidgetChatListAdapter>? = null
     private val buttonId = View.generateViewId()
     private val copyButtonId = View.generateViewId()
+    private val translateButtonId = View.generateViewId()
 
     // Chat box sends being replayed with translated text, which must not be translated again.
     private val resending: MutableSet<Any> = Collections.newSetFromMap(IdentityHashMap())
@@ -233,6 +238,10 @@ class TranslateMessages : Plugin() {
             },
         )
         patchOutgoing()
+        patcher.patch(
+            FlexInputFragment::class.java.getDeclaredMethod("onViewCreated", View::class.java, Bundle::class.java),
+            Hook { call -> addTranslateButton(call.thisObject as FlexInputFragment) },
+        )
         registerCommand()
     }
 
@@ -472,6 +481,31 @@ class TranslateMessages : Plugin() {
     private fun isOwn(message: Message) = message.author?.id == StoreStream.getUsers().me.id
 
     private fun shouldTranslate(content: String) = content.any { Character.isLetter(it) }
+
+    private fun addTranslateButton(fragment: FlexInputFragment) {
+        val getBinding = fragment.javaClass.getDeclaredMethod("j")
+        getBinding.isAccessible = true
+        val binding = getBinding.invoke(fragment) ?: return
+        val emoji = ReflectUtils.getField(binding, "i") as? View ?: return
+        var row = emoji.parent as? ViewGroup
+        while (row != null && row !is LinearLayout) row = row.parent as? ViewGroup
+        val container = row as? LinearLayout ?: return
+        if (container.findViewById<View>(translateButtonId) != null) return
+        val button = AppCompatImageButton(emoji.context).apply {
+            id = translateButtonId
+            setImageDrawable(ContextCompat.getDrawable(context, Utils.getResId("ic_locale_24dp", "drawable")))
+            contentDescription = "Translate"
+            background = emoji.background
+            layoutParams = LinearLayout.LayoutParams(emoji.layoutParams.width, emoji.layoutParams.height)
+            setOnClickListener {
+                translateOutgoing = !translateOutgoing
+                val status = if (translateOutgoing) "ON" else "OFF"
+                Utils.showToast("Outgoing message translation: $status")
+                alpha = if (translateOutgoing) 1f else 0.35f
+            }
+        }
+        container.addView(button, container.indexOfChild(emoji) + 1)
+    }
 
     companion object {
         private const val KEY_LANGUAGE = "targetLanguage"
